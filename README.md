@@ -1,34 +1,34 @@
-# LayerZero Developer Tools Contribution
+# layerzero developer tools contribution
 
-Two high-impact developer tools for the LayerZero ecosystem that address the most common pain points:
+two high-impact developer tools for the layerzero ecosystem that address the most common pain points:
 
-1. **Config Validator** - Automates the [Integration Checklist](https://docs.layerzero.network/v2/tools/integration-checklist) validation across all deployment pathways
-2. **Gas Simulator** - Prevents "NotEnoughNative" errors with accurate multi-chain gas estimation
+1. **config validator** - automates the [integration checklist](https://docs.layerzero.network/v2/tools/integration-checklist) validation across all deployment pathways
+2. **gas simulator** - prevents "NotEnoughNative" errors with accurate multi-chain gas estimation
 
-## Packages
+## packages
 
-| Package | Description | Status |
+| package | description | status |
 |---------|-------------|--------|
-| [@layerzerolabs/config-validator](./packages/config-validator) | OApp configuration validator for all pathways | Ready |
-| [@layerzerolabs/gas-simulator](./packages/gas-simulator) | Cross-chain gas estimation and simulation | Ready |
+| [@layerzerolabs/config-validator](./packages/config-validator) | oapp configuration validator for all pathways | ready |
+| [@layerzerolabs/gas-simulator](./packages/gas-simulator) | cross-chain gas estimation and simulation | ready |
 
-## Quick Start
+## quick start
 
-### Config Validator
+### config validator
 
-Validates OApp configurations across all bidirectional pathways:
+validates oapp configurations across all bidirectional pathways:
 
 ```bash
-# Install
+# install
 npm install @layerzerolabs/config-validator
 
-# Validate deployments
+# validate deployments
 npx lz-config-validator validate \
   -d ethereum:0x1234... \
   -d arbitrum:0x5678... \
   -d optimism:0x9abc...
 
-# Output:
+# output:
 # Validating OApp across 3 chains (6 pathways)
 # 
 # [FAIL] Ethereum -> Arbitrum
@@ -40,21 +40,21 @@ npx lz-config-validator validate \
 # Summary: 5/6 pathways valid, 2 errors, 1 warning
 ```
 
-### Gas Simulator
+### gas simulator
 
-Estimates cross-chain gas costs with recommended buffers:
+estimates cross-chain gas costs with recommended buffers:
 
 ```bash
-# Install
+# install
 npm install @layerzerolabs/gas-simulator
 
-# Estimate gas
+# estimate gas
 npx lz-gas-simulator estimate \
   --src ethereum \
   --dst arbitrum \
   --gas-limit 200000
 
-# Output:
+# output:
 # ═══════════════════════════════════════════════════════════════
 #   Gas Estimate: ethereum → arbitrum
 # ═══════════════════════════════════════════════════════════════
@@ -73,9 +73,9 @@ npx lz-gas-simulator estimate \
 #   msg.value:        0.004830 ETH
 ```
 
-## SDK Usage
+## sdk usage
 
-### Config Validator SDK
+### config validator sdk
 
 ```typescript
 import { validateOApp, printReport } from '@layerzerolabs/config-validator';
@@ -94,7 +94,7 @@ if (report.errorCount > 0) {
 }
 ```
 
-### Gas Simulator SDK
+### gas simulator sdk
 
 ```typescript
 import { GasSimulator } from '@layerzerolabs/gas-simulator';
@@ -115,37 +115,37 @@ const estimate = await simulator.estimateOFTSend({
 console.log('Recommended msg.value:', estimate.recommendedMsgValueFormatted);
 ```
 
-## Why These Tools?
+## why these tools?
 
-### Problem 1: Configuration Complexity
+### problem 1: configuration complexity
 
-LayerZero deployments require configuring peers, DVNs, executors, and libraries across 50+ chains in **BOTH directions** for every pathway. The [Integration Checklist](https://docs.layerzero.network/v2/tools/integration-checklist) has 20+ critical items that must be manually verified.
+layerzero deployments require configuring peers, dvns, executors, and libraries across 50+ chains in **both directions** for every pathway. the [integration checklist](https://docs.layerzero.network/v2/tools/integration-checklist) has 20+ critical items that must be manually verified.
 
-**Solution**: Config Validator automates all checklist validations and generates fix transactions.
+**solution**: config validator automates all checklist validations and generates fix transactions.
 
-### Problem 2: Gas Estimation Failures
+### problem 2: gas estimation failures
 
-"NotEnoughNative" is the most common error (GitHub issues #143, #174). The source chain has no knowledge of destination gas prices, and the `quote()` function only works if parameters match exactly.
+"NotEnoughNative" is the most common error (github issues #143, #174). the source chain has no knowledge of destination gas prices, and the `quote()` function only works if parameters match exactly.
 
-**Solution**: Gas Simulator calculates all four cost components (source tx, DVN fees, executor fees, destination gas) with recommended buffers based on historical volatility.
+**solution**: gas simulator calculates all four cost components (source tx, dvn fees, executor fees, destination gas) with recommended buffers based on historical volatility.
 
-## Development
+## development
 
 ```bash
-# Install dependencies
+# install dependencies
 pnpm install
 
-# Build all packages
+# build all packages
 pnpm build
 
-# Run tests
+# run tests
 pnpm test
 ```
 
-## Contributing
+## contributing
 
-These tools are designed to be contributed back to the [LayerZero devtools](https://github.com/LayerZero-Labs/devtools) repository. They follow the existing monorepo structure and contribution guidelines.
+these tools are designed to be contributed back to the [layerzero devtools](https://github.com/LayerZero-Labs/devtools) repository. they follow the existing monorepo structure and contribution guidelines.
 
-## License
+## license
 
-MIT
+mit
