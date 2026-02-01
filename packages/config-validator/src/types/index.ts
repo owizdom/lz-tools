@@ -210,4 +210,55 @@ export interface ValidatorConfig {
   skipRules?: string[];
   /** Whether to validate in strict mode (warnings become errors) */
   strict?: boolean;
+  /** Enable OFT-specific checks (shared decimals, native cap, pathway symmetry) */
+  oft?: boolean;
+}
+
+/**
+ * Serializable snapshot of pathway config (for drift comparison)
+ */
+export interface PathwaySnapshotEntry {
+  srcChain: string;
+  dstChain: string;
+  srcOApp: string;
+  dstOApp: string;
+  peerSet: boolean;
+  peerAddress?: string;
+  sendDvns: string[];
+  receiveDvns: string[];
+  confirmations: string;
+  executorAddress: string;
+  sendLibrary: string;
+  receiveLibrary: string;
+}
+
+/**
+ * Config snapshot (JSON-serializable)
+ */
+export interface ConfigSnapshot {
+  version: string;
+  timestamp: string;
+  deployments: Array<{ chain: string; address: string }>;
+  pathways: PathwaySnapshotEntry[];
+}
+
+/**
+ * Single drift change
+ */
+export interface DriftChange {
+  chain: string;
+  pathway?: string;
+  field: string;
+  expected: unknown;
+  actual: unknown;
+  severity: 'error' | 'warn';
+}
+
+/**
+ * Drift report (current vs snapshot)
+ */
+export interface DriftReport {
+  snapshotPath: string;
+  changes: DriftChange[];
+  hasDrift: boolean;
 }

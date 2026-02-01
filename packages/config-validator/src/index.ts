@@ -37,6 +37,10 @@ export type {
   ValidationReport,
   ValidatorConfig,
   EndpointId,
+  ConfigSnapshot,
+  PathwaySnapshotEntry,
+  DriftReport,
+  DriftChange,
 } from './types/index.js';
 
 // Validator
@@ -96,6 +100,10 @@ export {
   type FixTransaction,
   type ChainFixBatch,
 } from './fixers/index.js';
+
+// Snapshot & drift
+export { snapshotOApp } from './snapshot.js';
+export { compareToSnapshot } from './drift.js';
 
 // Constants
 export {

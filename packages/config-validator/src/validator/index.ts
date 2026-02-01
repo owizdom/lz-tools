@@ -197,6 +197,7 @@ export function createValidator(options: {
   generateFixes?: boolean;
   skipRules?: string[];
   strict?: boolean;
+  oft?: boolean;
 }): ConfigValidator {
   const chains: ChainConfig[] = [];
   const deployments: OAppDeployment[] = [];
@@ -217,5 +218,6 @@ export function createValidator(options: {
     generateFixes: options.generateFixes,
     skipRules: options.skipRules,
     strict: options.strict,
+    oft: options.oft,
   });
 }

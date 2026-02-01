@@ -230,6 +230,7 @@ export async function validateOApp(options: {
   }>;
   skipRules?: string[];
   strict?: boolean;
+  oft?: boolean;
   onProgress?: (current: number, total: number, pathway: string) => void;
 }): Promise<ValidationReport> {
   const { createValidator } = await import('./index.js');
@@ -238,6 +239,7 @@ export async function validateOApp(options: {
     deployments: options.deployments,
     skipRules: options.skipRules,
     strict: options.strict,
+    oft: options.oft,
   });
 
   const engine = new ValidationEngine({

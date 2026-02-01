@@ -10,7 +10,10 @@ LayerZero OApp Configuration Validator - Automates the [Integration Checklist](h
 - **Enforced Options Verification**: Checks gas limits are set appropriately for each message type
 - **Initialization Check**: Verifies `allowInitializePath` logic is correct
 - **CI/CD Integration**: GitHub Actions support with annotations and SARIF output
-- **Remediation Scripts**: Outputs `setConfig`, `setPeer` calls to fix issues
+- **Remediation Scripts**: Outputs `setConfig`, `setPeer` calls to fix issues; `--fix-mode report|calldata|script` for report, hex calldata, or script
+- **Snapshot**: Save current on-chain config to JSON for drift comparison
+- **Drift**: Compare live config to a snapshot to detect unexpected changes (e.g. in CI)
+- **OFT Checks**: `--oft` enables shared decimals, native cap, and pathway symmetry checks for OFT deployments
 
 ## Installation
 
@@ -67,6 +70,28 @@ npx lz-config-validator validate \
   -d ethereum:0x1234...abcd \
   -d arbitrum:0x5678...efgh \
   --strict
+
+# Fix mode: report (default), calldata (hex per fix), or script
+npx lz-config-validator validate -d ethereum:0x... -d arbitrum:0x... --fix-mode=calldata
+
+# OFT-specific checks (shared decimals, native cap, pathway symmetry)
+npx lz-config-validator validate -d ethereum:0x... -d arbitrum:0x... --oft
+```
+
+### Snapshot and Drift
+
+```bash
+# Save current on-chain config to a JSON file
+npx lz-config-validator snapshot \
+  -d ethereum:0x1234...abcd \
+  -d arbitrum:0x5678...efgh \
+  -o config-snapshot.json
+
+# Compare live config to snapshot (exit 1 if drift detected)
+npx lz-config-validator drift \
+  --snapshot=config-snapshot.json \
+  -d ethereum:0x1234...abcd \
+  -d arbitrum:0x5678...efgh
 ```
 
 ### List Supported Chains
@@ -144,6 +169,40 @@ const transactions = extractFixTransactions(report);
 const batches = groupByChain(transactions);
 const script = formatAsScript(batches);
 console.log(script);
+```
+
+### Snapshot and Drift (SDK)
+
+```typescript
+import {
+  createValidator,
+  snapshotOApp,
+  compareToSnapshot,
+  type ConfigSnapshot,
+  type DriftReport,
+} from '@layerzerolabs/config-validator';
+import fs from 'fs/promises';
+
+const validator = createValidator({
+  deployments: [
+    { chain: 'ethereum', address: '0x...', rpcUrl: 'https://...' },
+    { chain: 'arbitrum', address: '0x...', rpcUrl: 'https://...' },
+  ],
+});
+
+const snapshot = await snapshotOApp(validator);
+await fs.writeFile('config-snapshot.json', JSON.stringify(snapshot, null, 2));
+
+// Later: compare current config to snapshot
+const current = await snapshotOApp(validator);
+const snapshotFromFile = JSON.parse(await fs.readFile('config-snapshot.json', 'utf-8'));
+const drift = compareToSnapshot(current, snapshotFromFile, 'config-snapshot.json');
+
+if (drift.hasDrift) {
+  for (const c of drift.changes) {
+    console.log(`${c.severity} [${c.chain}] ${c.field}:`, c.expected, '->', c.actual);
+  }
+}
 ```
 
 ## Validation Rules

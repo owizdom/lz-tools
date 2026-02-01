@@ -28,14 +28,32 @@ npx lz-config-validator validate \
   -d arbitrum:0x5678... \
   -d optimism:0x9abc...
 
+# generate fix transactions (script or json)
+npx lz-config-validator validate \
+  -d ethereum:0x1234... \
+  -d arbitrum:0x5678... \
+  --fix
+
+# fix mode: report (default), calldata (hex per fix), or script
+npx lz-config-validator validate -d ethereum:0x... -d arbitrum:0x... --fix-mode=calldata
+
+# oft-specific checks (shared decimals, native cap, pathway symmetry)
+npx lz-config-validator validate -d ethereum:0x... -d arbitrum:0x... --oft
+
+# snapshot: save current config to json for drift comparison
+npx lz-config-validator snapshot -d ethereum:0x... -d arbitrum:0x... -o config-snapshot.json
+
+# drift: compare live config to snapshot (fails in ci if config changed)
+npx lz-config-validator drift --snapshot=config-snapshot.json -d ethereum:0x... -d arbitrum:0x...
+
 # output:
 # Validating OApp across 3 chains (6 pathways)
 # 
-# [FAIL] Ethereum -> Arbitrum
+# [FAIL] ethereum -> arbitrum
 #   ✖ DVN mismatch: Send requires [LZ_DVN, GOOGLE], Receive expects [LZ_DVN]
 #   ✖ Missing enforced options for SEND message type
 #
-# [PASS] Arbitrum -> Optimism (all checks passed)
+# [PASS] arbitrum -> optimism (all checks passed)
 #
 # Summary: 5/6 pathways valid, 2 errors, 1 warning
 ```
@@ -73,6 +91,15 @@ npx lz-gas-simulator estimate \
 #   msg.value:        0.004830 ETH
 ```
 
+## config validator features
+
+- **validate** — check peers, dvns, executor, block confirmations across all pathways
+- **fix generation** — `--fix` outputs suggested `setPeer` / `setConfig` calls; `--fix-mode report` (default), `calldata` (hex per fix), or `script`; `--fix-output script` or `json`
+- **snapshot** — save current on-chain config to a json file: `npx lz-config-validator snapshot -d chain:0x... -o config-snapshot.json`
+- **drift** — compare live config to a snapshot to detect unexpected changes (e.g. in ci): `npx lz-config-validator drift --snapshot=config-snapshot.json -d chain:0x...`
+- **oft checks** — `--oft` enables oft-specific checks (shared decimals, native cap, pathway symmetry) for oft deployments
+- **output formats** — console, json, sarif, github (for github actions)
+
 ## sdk usage
 
 ### config validator sdk
@@ -92,6 +119,17 @@ printReport(report);
 if (report.errorCount > 0) {
   process.exit(1);
 }
+```
+
+with fix extraction (lz-kit package):
+
+```typescript
+import { validateOApp, extractFixTransactions, groupByChain, formatAsScript } from '@layerzerolabs/config-validator';
+
+const report = await validateOApp({ deployments: [...] });
+const transactions = extractFixTransactions(report);
+const batches = groupByChain(transactions);
+console.log(formatAsScript(batches));
 ```
 
 ### gas simulator sdk
